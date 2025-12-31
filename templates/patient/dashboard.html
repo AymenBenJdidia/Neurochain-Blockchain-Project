@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - NeuroChain{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-house-door"></i> Welcome, {{ patient.first_name }}!</h1>
+        <p class="text-muted">View your medical scan history and results</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Scans</h6>
+                        <h2 class="mb-0">{{ total_scans }}</h2>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-file-earmark-medical text-primary" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">High Risk</h6>
+                        <h2 class="mb-0">{{ high_risk }}</h2>
+                    </div>
+                    <div class="bg-danger bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-exclamation-triangle text-danger" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Last Scan</h6>
+                        <h5 class="mb-0">
+                            {% if recent_scan %}
+                                {{ recent_scan.scan_date.strftime('%Y-%m-%d') }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="bg-success bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-calendar-check text-success" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scans Table -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-list-ul"></i> My Scan History</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if scans %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Scan ID</th>
+                        <th>Date</th>
+
+                        <th>Asymmetry</th>
+                        <th>Risk Level</th>
+                        <th>Blockchain</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for scan in scans %}
+                    <tr>
+                        <td><strong>#{{ scan.id }}</strong></td>
+                        <td>{{ scan.scan_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ "%.2f"|format(scan.asymmetry_index * 100) if scan.asymmetry_index else 'N/A' }}%</td>
+                        <td>
+                            {% if scan.risk_level == 'low' %}
+                                <span class="badge bg-success">Low</span>
+                            {% elif scan.risk_level == 'medium' %}
+                                <span class="badge bg-warning">Medium</span>
+                            {% elif scan.risk_level == 'high' %}
+                                <span class="badge bg-danger">High</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if scan.blockchain_tx_hash %}
+                                <i class="bi bi-check-circle-fill text-success" title="Verified on blockchain"></i>
+                            {% else %}
+                                <i class="bi bi-hourglass-split text-muted"></i>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('patient.scan_detail', scan_id=scan.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+            <p class="text-muted mt-3">No scans available yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

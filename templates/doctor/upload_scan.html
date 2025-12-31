@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Scan - NeuroChain{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-upload"></i> Upload New MRI Scan</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Select Patient</label>
+                        <select class="form-select form-select-lg" name="patient_id" required>
+                            <option value="">Choose a patient...</option>
+                            {% for patient in patients %}
+                                <option value="{{ patient.id }}">
+                                    {{ patient.full_name }} - DOB: {{ patient.date_of_birth.strftime('%Y-%m-%d') }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Scan Type (Hippocampus Side)</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="scan_type" id="scanLeft" value="left" required>
+                                <label class="btn btn-outline-primary w-100 py-3" for="scanLeft">
+                                    <i class="bi bi-arrow-left-circle d-block mb-2" style="font-size: 2rem;"></i>
+                                    Left Hippocampus
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="scan_type" id="scanRight" value="right">
+                                <label class="btn btn-outline-success w-100 py-3" for="scanRight">
+                                    <i class="bi bi-arrow-right-circle d-block mb-2" style="font-size: 2rem;"></i>
+                                    Right Hippocampus
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-text mt-2">
+                            <i class="bi bi-info-circle"></i> 
+                            Select which hippocampus (left or right) this scan represents
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Upload NIFTI File</label>
+                        <input type="file" 
+                               class="form-control form-control-lg" 
+                               name="nifti_file" 
+                               accept=".nii,.nii.gz"
+                               required>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i> 
+                            Accepted formats: .nii, .nii.gz (Max 500MB)
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-lightbulb"></i>
+                        <strong>Processing Information:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Scan will be analyzed for <strong>anterior</strong> and <strong>posterior</strong> hippocampus volumes</li>
+                            <li>Results stored securely on blockchain with user authentication</li>
+                            <li>3D visualization will be generated</li>
+                            <li>Patient can view results with slice visualizations</li>
+                            <li>Processing may take 1-2 minutes</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cloud-upload"></i> Upload and Process Scan
+                        </button>
+                        <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Instructions Card -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-question-circle"></i> Upload Instructions</h5>
+            </div>
+            <div class="card-body">
+                <ol>
+                    <li>Ensure the NIFTI file contains a T1-weighted MRI scan of the hippocampus</li>
+                    <li>Verify patient information before uploading</li>
+                    <li>File will be automatically processed and analyzed</li>
+                    <li>Results include:
+                        <ul>
+                            <li>Left and right hippocampal volumes</li>
+                            <li>Asymmetry index</li>
+                            <li>Risk assessment</li>
+                            <li>Blockchain verification hash</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

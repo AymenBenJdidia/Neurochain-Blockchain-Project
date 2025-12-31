@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .status-box {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        .status-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+        .status-label {
+            font-weight: bold;
+            color: #555;
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .warning { color: #ffc107; }
+        .overall {
+            font-size: 32px;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="overall">
+        {{ results.overall_status }}
+    </div>
+
+    <div class="status-box">
+        <div class="status-header">🔗 Connection Status</div>
+        {% for key, value in results.connection.items() %}
+        <div class="status-item">
+            <span class="status-label">{{ key }}:</span> {{ value }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="status-box">
+        <div class="status-header">📜 Smart Contract</div>
+        {% for key, value in results.contract.items() %}
+        <div class="status-item">
+            <span class="status-label">{{ key }}:</span> <code>{{ value }}</code>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="status-box">
+        <div class="status-header">👥 Accounts</div>
+        {% for key, value in results.accounts.items() %}
+        <div class="status-item">
+            <span class="status-label">{{ key }}:</span> 
+            {% if key == 'list' %}
+                <ul>
+                    {% for account in value %}
+                    <li><code>{{ account }}</code></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                {{ value }}
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="status-box">
+        <div class="status-header">🧪 Test Operations</div>
+        {% for key, value in results.test_operations.items() %}
+        <div class="status-item">
+            <span class="status-label">{{ key }}:</span> {{ value }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/test/blockchain/json" style="background: #667eea; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">View JSON Response</a>
+        <a href="/test/blockchain/quick-check" style="background: #764ba2; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; margin-left: 10px;">Quick Check</a>
+    </div>
+</body>
+</html>
